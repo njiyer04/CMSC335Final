@@ -1,0 +1,47 @@
+<%- include("partials/header") %>
+
+<a href="/practice" class="back-link">← Practice</a>
+
+<section class="market-layout">
+  <div>
+    <div class="event-header">
+      <% if (forecast.image) { %><img src="<%= forecast.image %>" alt="" class="event-image"><% } %>
+      <div>
+        <p class="eyebrow">Practice · <%= (categories.find((c) => c.slug === forecast.category) || {}).label %></p>
+        <h1><%= forecast.question %></h1>
+        <% if (forecast.eventTitle && forecast.eventTitle !== forecast.question) { %><p class="muted"><%= forecast.eventTitle %></p><% } %>
+      </div>
+    </div>
+
+    <div class="notice">
+      It is <strong><%= fmt.dateTime(forecast.crowdAsOf) %></strong>.
+      <% if (fmt.isYesNo(forecast.outcomes)) { %>
+        The crowd thinks this has a <strong><%= fmt.pct(forecast.crowdProbability) %></strong> chance of happening.
+      <% } else { %>
+        The crowd gives <strong><%= forecast.outcomes[0] %></strong> a <strong><%= fmt.pct(forecast.crowdProbability) %></strong> chance.
+      <% } %>
+    </div>
+
+    <div class="panel">
+      <h2><%= fmt.isYesNo(forecast.outcomes) ? "How the crowd's odds moved until then" : `How the crowd's odds for ${forecast.outcomes[0]} moved until then` %></h2>
+      <%- include("partials/chart", { history, label: forecast.outcomes[0] }) %>
+    </div>
+  </div>
+
+  <aside>
+    <% if (errors.length) { %>
+      <div class="notice notice-error"><% errors.forEach((e) => { %><p><%= e %></p><% }) %></div>
+    <% } %>
+    <form action="/practice/<%= forecast._id %>" method="POST" class="panel form">
+      <h2>Your forecast</h2>
+      <%- include("partials/slider", { outcomes: forecast.outcomes, value: Math.min(99, Math.max(1, Math.round(forecast.crowdProbability * 100))) }) %>
+      <div class="form-row">
+        <label for="reasoning">Why? (optional)</label>
+        <textarea id="reasoning" name="reasoning" rows="3" maxlength="500"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Lock it in</button>
+    </form>
+  </aside>
+</section>
+
+<%- include("partials/footer") %>

@@ -1,0 +1,19 @@
+<%- include("partials/header") %>
+<section class="panel narrow">
+  <h1>Log in</h1>
+  <% if (errors.length) { %><div class="notice notice-error"><% errors.forEach((e) => { %><p><%= e %></p><% }) %></div><% } %>
+  <form action="/users/login" method="POST" class="form">
+    <input type="hidden" name="next" value="<%= next %>">
+    <div class="form-row">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" value="<%= form.username || '' %>" required autocomplete="username">
+    </div>
+    <div class="form-row">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required autocomplete="current-password">
+    </div>
+    <button type="submit" class="btn btn-primary btn-block">Log in</button>
+  </form>
+  <p class="muted small">New here? <a href="/users/register?next=<%= encodeURIComponent(next) %>">Create an account</a></p>
+</section>
+<%- include("partials/footer") %>

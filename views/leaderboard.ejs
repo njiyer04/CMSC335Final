@@ -1,0 +1,32 @@
+<%- include("partials/header") %>
+
+<h1>Leaderboard</h1>
+<p class="muted">Points = how much better than the crowd, summed over every scored forecast. <a href="/about">How scoring works</a> · <%= resolvedCount %> scored, <%= openCount %> waiting to resolve.</p>
+
+<nav class="tabs">
+  <% [["all", "All"], ["live", "Live"], ["practice", "Practice"]].forEach(([value, label]) => { %>
+    <a href="/leaderboard?mode=<%= value %>" class="<%= mode === value ? 'active' : '' %>"><%= label %></a>
+  <% }) %>
+</nav>
+
+<% if (!rows.length) { %>
+  <p class="notice">No scored forecasts yet. <a href="/practice">Practice mode</a> scores you right away.</p>
+<% } else { %>
+  <table class="table leaderboard">
+    <thead><tr><th>#</th><th>Forecaster</th><th>Points</th><th>Scored</th><th>Beat the crowd</th><th>Avg Brier (you / crowd)</th></tr></thead>
+    <tbody>
+      <% rows.forEach((r, i) => { %>
+        <tr class="<%= user && r.username === user.username ? 'me' : '' %>">
+          <td><%= i + 1 %></td>
+          <td>@<%= r.username %></td>
+          <td class="<%= r.points > 0 ? 'positive' : r.points < 0 ? 'negative' : '' %>"><strong><%= fmt.signed(r.points) %></strong></td>
+          <td><%= r.forecasts %></td>
+          <td><%= Math.round((r.beatCrowd / r.forecasts) * 100) %>%</td>
+          <td><%= fmt.score(r.brier) %> / <%= fmt.score(r.crowdBrier) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+
+<%- include("partials/footer") %>

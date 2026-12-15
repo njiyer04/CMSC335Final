@@ -1,0 +1,24 @@
+<%- include("partials/header") %>
+<section class="panel narrow">
+  <h1>Create an account</h1>
+  <% if (errors.length) { %><div class="notice notice-error"><ul><% errors.forEach((e) => { %><li><%= e %></li><% }) %></ul></div><% } %>
+  <form action="/users/register" method="POST" class="form">
+    <input type="hidden" name="next" value="<%= next %>">
+    <div class="form-row">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" value="<%= form.username || '' %>" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username">
+      <span class="muted small">3 to 20 letters, numbers or underscores. Shown on the leaderboard.</span>
+    </div>
+    <div class="form-row">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+    </div>
+    <div class="form-row">
+      <label for="confirm">Confirm password</label>
+      <input type="password" id="confirm" name="confirm" required minlength="8" autocomplete="new-password">
+    </div>
+    <button type="submit" class="btn btn-primary btn-block">Create account</button>
+  </form>
+  <p class="muted small">Already have an account? <a href="/users/login?next=<%= encodeURIComponent(next) %>">Log in</a></p>
+</section>
+<%- include("partials/footer") %>

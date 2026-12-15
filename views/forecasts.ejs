@@ -1,0 +1,94 @@
+<%- include("partials/header") %>
+
+<h1>My forecasts</h1>
+
+<% const messages = { created: "Forecast saved. It will be scored when the market resolves.", updated: "Forecast updated.", deleted: "Forecast withdrawn.", locked: "Scored forecasts cannot be changed." }; %>
+<% if (message && messages[message]) { %><p class="notice notice-success"><%= messages[message] %></p><% } %>
+
+<section class="stat-tiles">
+  <div class="stat-tile">
+    <span class="stat-value"><%= open.length %></span>
+    <span class="stat-label">Waiting to resolve</span>
+  </div>
+  <% [["live", "Live"], ["practice", "Practice"]].forEach(([key, label]) => { const s = summary[key]; %>
+    <div class="stat-tile">
+      <span class="stat-value <%= s && s.points < 0 ? 'negative' : '' %>"><%= s ? fmt.signed(s.points) : "0" %></span>
+      <span class="stat-label"><%= label %> points · <%= s ? s.count : 0 %> scored</span>
+      <% if (s) { %><span class="muted small">Brier <%= fmt.score(s.brier) %> vs crowd <%= fmt.score(s.crowdBrier) %> · beat the crowd <%= s.beatCrowd %>/<%= s.count %></span><% } %>
+    </div>
+  <% }) %>
+</section>
+
+<nav class="tabs">
+  <a href="/forecasts?tab=open" class="<%= tab === 'open' ? 'active' : '' %>">Open (<%= open.length %>)</a>
+  <a href="/forecasts?tab=resolved" class="<%= tab === 'resolved' ? 'active' : '' %>">Scored (<%= resolved.length %>)</a>
+</nav>
+
+<% if (tab === "open") { %>
+  <% if (!open.length) { %>
+    <div class="notice">
+      <p>You have no open forecasts.</p>
+      <a href="/markets" class="btn btn-primary">Find a market</a>
+    </div>
+  <% } else { %>
+    <table class="table">
+      <thead><tr><th>Market</th><th>You</th><th>Crowd then</th><th>Ends</th><th></th></tr></thead>
+      <tbody>
+        <% open.forEach((f) => { %>
+          <tr>
+            <td>
+              <a href="/markets/event/<%= f.eventSlug %>/<%= f.marketId %>"><%= f.question %></a>
+              <% if (f.reasoning) { %><div class="muted small reasoning"><%= f.reasoning %></div><% } %>
+            </td>
+            <td><strong><%= fmt.pct(f.probability) %></strong> <span class="muted small"><%= f.outcomes[0] %></span></td>
+            <td><%= fmt.pct(f.crowdProbability) %></td>
+            <td class="muted"><%= fmt.date(f.marketEndDate) %></td>
+            <td class="actions">
+              <a class="btn btn-small" href="/forecasts/<%= f._id %>/edit">Edit</a>
+              <form action="/forecasts/<%= f._id %>/delete" method="POST" class="inline-form" onsubmit="return confirm('Withdraw this forecast?');">
+                <button type="submit" class="btn btn-small btn-danger">Withdraw</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+
+  <% if (voided.length) { %>
+    <h2>Closed without a winner</h2>
+    <ul class="plain-list">
+      <% voided.forEach((f) => { %>
+        <li><%= f.question %>
+          <form action="/forecasts/<%= f._id %>/delete" method="POST" class="inline-form"><button class="link-button" type="submit">Remove</button></form>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+<% } else { %>
+  <% if (!resolved.length) { %>
+    <div class="notice">
+      <p>Nothing scored yet. Live forecasts are scored when their market resolves, or you can get a score right away in practice mode.</p>
+      <a href="/practice" class="btn btn-primary">Try practice mode</a>
+    </div>
+  <% } else { %>
+    <table class="table">
+      <thead><tr><th>Market</th><th>Type</th><th>Result</th><th>You</th><th>Crowd</th><th>Brier (you / crowd)</th><th>Points</th></tr></thead>
+      <tbody>
+        <% resolved.forEach((f) => { %>
+          <tr>
+            <td><%= f.question %></td>
+            <td><span class="badge badge-<%= f.mode %>"><%= f.mode %></span></td>
+            <td><strong><%= f.winner %></strong></td>
+            <td><%= fmt.pct(f.probability) %> <span class="muted small"><%= f.outcomes[0] %></span></td>
+            <td><%= fmt.pct(f.crowdProbability) %></td>
+            <td><%= fmt.score(f.brierScore) %> / <%= fmt.score(f.crowdBrierScore) %></td>
+            <td class="<%= f.points > 0 ? 'positive' : f.points < 0 ? 'negative' : '' %>"><strong><%= fmt.signed(f.points) %></strong></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+<% } %>
+
+<%- include("partials/footer") %>

@@ -1,0 +1,27 @@
+<%- include("partials/header") %>
+
+<section class="panel narrow center">
+  <p class="eyebrow">Practice result</p>
+  <h1><%= forecast.question %></h1>
+  <p class="lead-small">Result: <strong><%= forecast.winner %></strong></p>
+
+  <div class="result-grid">
+    <div><span class="muted small">You said</span><span class="big-number"><%= fmt.pct(forecast.probability) %></span><span class="muted small"><%= forecast.outcomes[0] %> · Brier <%= fmt.score(forecast.brierScore) %></span></div>
+    <div><span class="muted small">The crowd said</span><span class="big-number"><%= fmt.pct(forecast.crowdProbability) %></span><span class="muted small"><%= forecast.outcomes[0] %> · Brier <%= fmt.score(forecast.crowdBrierScore) %></span></div>
+  </div>
+
+  <p class="points-callout <%= forecast.points > 0 ? 'positive' : forecast.points < 0 ? 'negative' : '' %>">
+    <%= fmt.signed(forecast.points) %> points
+    <small><%= forecast.points > 0 ? "You beat the crowd!" : forecast.points < 0 ? "The crowd did better this time." : "A tie with the crowd." %></small>
+  </p>
+
+  <% if (forecast.reasoning) { %><blockquote><%= forecast.reasoning %></blockquote><% } %>
+
+  <form action="/practice/new" method="POST" class="inline-form">
+    <input type="hidden" name="category" value="<%= forecast.category %>">
+    <button type="submit" class="btn btn-primary">Next question</button>
+  </form>
+  <a href="/leaderboard?mode=practice" class="btn">Leaderboard</a>
+</section>
+
+<%- include("partials/footer") %>

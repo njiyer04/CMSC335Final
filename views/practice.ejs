@@ -1,0 +1,35 @@
+<%- include("partials/header") %>
+
+<section class="panel narrow">
+  <h1>Practice mode</h1>
+  <p>Get a market that has already resolved. You'll see its price history up to 24 hours before it closed, make your forecast, and get scored immediately.</p>
+  <form action="/practice/new" method="POST" class="form">
+    <div class="form-row">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <% categories.forEach((c) => { %><option value="<%= c.slug %>"><%= c.label %></option><% }) %>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Give me a question</button>
+  </form>
+</section>
+
+<% if (recent.length) { %>
+  <h2>Recent practice results</h2>
+  <table class="table">
+    <thead><tr><th>Market</th><th>Result</th><th>You</th><th>Crowd</th><th>Points</th></tr></thead>
+    <tbody>
+      <% recent.forEach((f) => { %>
+        <tr>
+          <td><a href="/practice/<%= f._id %>"><%= f.question %></a></td>
+          <td><%= f.winner %></td>
+          <td><%= fmt.pct(f.probability) %> <span class="muted small"><%= f.outcomes[0] %></span></td>
+          <td><%= fmt.pct(f.crowdProbability) %></td>
+          <td class="<%= f.points > 0 ? 'positive' : f.points < 0 ? 'negative' : '' %>"><strong><%= fmt.signed(f.points) %></strong></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+
+<%- include("partials/footer") %>

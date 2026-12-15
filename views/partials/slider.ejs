@@ -1,0 +1,19 @@
+<% const yesNo = fmt.isYesNo(outcomes); %>
+<div class="form-row slider-row">
+  <label for="probability"><%= yesNo ? "How likely is this to happen?" : `Your odds: ${outcomes[0]} vs ${outcomes[1]}` %></label>
+  <div class="slider">
+    <input type="range" id="probability" name="probability" min="1" max="99" step="1" value="<%= value %>"
+      data-outcome-a="<%= outcomes[0] %>" data-outcome-b="<%= outcomes[1] %>">
+    <output for="probability" class="slider-value"><%= value %>%</output>
+  </div>
+  <% if (yesNo) { %>
+    <div class="slider-ends muted small" aria-hidden="true">
+      <span>Very unlikely</span>
+      <span>Very likely</span>
+    </div>
+  <% } %>
+  <p class="slider-text muted small" aria-live="polite">
+    <%= value %>% <%= outcomes[0] %> · <%= 100 - value %>% <%= outcomes[1] %>
+  </p>
+</div>
+<script src="/js/forecast-form.js"></script>

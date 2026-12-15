@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> · Forecast Journal</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo">Forecast<span>Journal</span></a>
+      <nav class="nav">
+        <a href="/markets" class="<%= currentPath.startsWith('/markets') ? 'active' : '' %>">Markets</a>
+        <a href="/practice" class="<%= currentPath.startsWith('/practice') ? 'active' : '' %>">Practice</a>
+        <a href="/forecasts" class="<%= currentPath.startsWith('/forecasts') ? 'active' : '' %>">My forecasts</a>
+        <a href="/leaderboard" class="<%= currentPath.startsWith('/leaderboard') ? 'active' : '' %>">Leaderboard</a>
+        <a href="/about" class="<%= currentPath === '/about' ? 'active' : '' %>">How it works</a>
+      </nav>
+      <div class="account">
+        <% if (user) { %>
+          <span class="username">@<%= user.username %></span>
+          <form action="/users/logout" method="POST" class="inline-form">
+            <button type="submit" class="link-button">Log out</button>
+          </form>
+        <% } else { %>
+          <a href="/users/login" class="link-button">Log in</a>
+          <a href="/users/register" class="btn btn-small btn-primary">Sign up</a>
+        <% } %>
+      </div>
+    </div>
+  </header>
+  <main class="container">

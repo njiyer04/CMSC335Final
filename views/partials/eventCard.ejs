@@ -1,0 +1,22 @@
+<% const top = event.openMarkets[0]; %>
+<a class="event-card" href="/markets/event/<%= event.slug %>">
+  <div class="event-card-head">
+    <% if (event.image) { %><img src="<%= event.image %>" alt="" class="event-icon"><% } %>
+    <h3><%= event.title %></h3>
+  </div>
+  <% if (event.openMarkets.length === 1 && top) { %>
+    <div class="odds-row">
+      <% top.outcomes.forEach((o, i) => { %>
+        <span class="odds odds-<%= i %>"><%= o %> <strong><%= fmt.pct(top.prices[i]) %></strong></span>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <ul class="mini-markets">
+      <% event.openMarkets.slice(0, 3).forEach((m) => { %>
+        <li><span><%= m.label %></span><strong><%= fmt.pct(m.prices[0]) %></strong></li>
+      <% }) %>
+    </ul>
+    <% if (event.openMarkets.length > 3) { %><p class="muted small">+ <%= event.openMarkets.length - 3 %> more markets</p><% } %>
+  <% } %>
+  <p class="muted small card-foot"><%= fmt.money(event.volume) %> traded · ends <%= fmt.date(event.endDate) %></p>
+</a>

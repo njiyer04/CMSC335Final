@@ -1,0 +1,33 @@
+<%- include("partials/header") %>
+
+<h1><%= q ? `Results for “${q}”` : "Markets" %></h1>
+
+<form action="/markets" method="GET" class="search-form">
+  <label for="q" class="visually-hidden">Search markets</label>
+  <input type="text" id="q" name="q" value="<%= q %>" placeholder="Search open markets" maxlength="100">
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+<nav class="tabs">
+  <% categories.forEach((c) => { %>
+    <a href="/markets?category=<%= c.slug %>" class="<%= !q && category.slug === c.slug ? 'active' : '' %>"><%= c.label %></a>
+  <% }) %>
+</nav>
+
+<% if (!events.length) { %>
+  <p class="notice"><%= q ? "No open markets in this app's categories matched your search." : "No more open markets in this category." %></p>
+<% } else { %>
+  <div class="event-grid">
+    <% events.forEach((event) => { %><%- include("partials/eventCard", { event }) %><% }) %>
+  </div>
+<% } %>
+
+<% if (!q) { %>
+  <nav class="pagination">
+    <% if (page > 1) { %><a class="btn" href="/markets?category=<%= category.slug %>&page=<%= page - 1 %>">← Previous</a><% } %>
+    <span class="muted">Page <%= page %></span>
+    <% if (hasNext) { %><a class="btn" href="/markets?category=<%= category.slug %>&page=<%= page + 1 %>">Next →</a><% } %>
+  </nav>
+<% } %>
+
+<%- include("partials/footer") %>

@@ -1,0 +1,28 @@
+<%- include("partials/header") %>
+
+<a href="/forecasts" class="back-link">← My forecasts</a>
+
+<section class="panel narrow">
+  <h1>Edit forecast</h1>
+  <p class="lead-small"><%= forecast.question %></p>
+  <p class="muted small"><a href="/markets/event/<%= forecast.eventSlug %>/<%= forecast.marketId %>">View market and chart</a></p>
+
+  <% if (errors.length) { %>
+    <div class="notice notice-error"><ul><% errors.forEach((e) => { %><li><%= e %></li><% }) %></ul></div>
+  <% } %>
+
+  <form action="/forecasts/<%= forecast._id %>/update" method="POST" class="form">
+    <%- include("partials/slider", { outcomes: forecast.outcomes, value: Math.round(forecast.probability * 100) }) %>
+    <div class="form-row">
+      <label for="reasoning">Why?</label>
+      <textarea id="reasoning" name="reasoning" rows="4" maxlength="500"><%= forecast.reasoning || "" %></textarea>
+    </div>
+    <p class="muted small">Saving updates the crowd price to the market's current price.</p>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save changes</button>
+      <a href="/forecasts" class="btn">Cancel</a>
+    </div>
+  </form>
+</section>
+
+<%- include("partials/footer") %>

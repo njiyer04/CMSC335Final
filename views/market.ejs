@@ -1,0 +1,93 @@
+<%- include("partials/header") %>
+
+<a href="/markets/event/<%= event.slug %>" class="back-link">← <%= event.title %></a>
+
+<section class="market-layout">
+  <div>
+    <div class="event-header">
+      <% if (market.image || event.image) { %><img src="<%= market.image || event.image %>" alt="" class="event-image"><% } %>
+      <div>
+        <h1><%= market.question %></h1>
+        <p class="muted"><%= fmt.money(market.volume) %> traded · ends <%= fmt.date(market.endDate || event.endDate) %></p>
+      </div>
+    </div>
+
+    <div class="crowd-odds">
+      <% market.outcomes.forEach((o, i) => { %>
+        <div class="crowd-odd odds-<%= i %>">
+          <span class="crowd-label"><%= o %></span>
+          <span class="crowd-value"><%= fmt.pct(market.prices[i], 1) %></span>
+        </div>
+      <% }) %>
+      <% if (community) { %>
+        <div class="crowd-odd community">
+          <span class="crowd-label">This app's users (<%= community.count %>)</span>
+          <span class="crowd-value"><%= fmt.pct(community.avg) %> <small><%= market.outcomes[0] %></small></span>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="panel">
+      <div class="section-head">
+        <h2><%= fmt.isYesNo(market.outcomes) ? "The crowd's odds over time" : `The crowd's odds for ${market.outcomes[0]} over time` %></h2>
+        <nav class="range-nav">
+          <% [["1d", "1D"], ["1w", "1W"], ["1m", "1M"], ["max", "All"]].forEach(([value, label]) => { %>
+            <a href="?range=<%= value %>" class="<%= range === value ? 'active' : '' %>"><%= label %></a>
+          <% }) %>
+        </nav>
+      </div>
+      <%- include("partials/chart", { history, label: market.outcomes[0] }) %>
+    </div>
+
+    <% if (market.description) { %>
+      <details class="panel description">
+        <summary>How this market resolves</summary>
+        <p><%= market.description %></p>
+      </details>
+    <% } %>
+  </div>
+
+  <aside>
+    <% if (errors.length) { %>
+      <div class="notice notice-error"><% errors.forEach((e) => { %><p><%= e %></p><% }) %></div>
+    <% } %>
+
+    <% if (myForecast) { %>
+      <div class="panel">
+        <h2>Your forecast</h2>
+        <p class="big-number"><%= fmt.pct(myForecast.probability) %> <small><%= market.outcomes[0] %></small></p>
+        <p class="muted small">Crowd when you forecast: <%= fmt.pct(myForecast.crowdProbability) %> (<%= fmt.dateTime(myForecast.crowdAsOf) %>)</p>
+        <% if (myForecast.reasoning) { %><blockquote><%= myForecast.reasoning %></blockquote><% } %>
+        <% if (myForecast.status === "open") { %>
+          <a class="btn btn-primary" href="/forecasts/<%= myForecast._id %>/edit">Edit forecast</a>
+        <% } else { %>
+          <span class="badge badge-<%= myForecast.status %>"><%= myForecast.status %></span>
+        <% } %>
+      </div>
+    <% } else if (!market.isOpen) { %>
+      <div class="panel"><p>This market is closed and no longer takes forecasts.</p></div>
+    <% } else if (!user) { %>
+      <div class="panel">
+        <h2>Make a forecast</h2>
+        <p>Log in to record your forecast and get scored when this market resolves.</p>
+        <a class="btn btn-primary" href="/users/login?next=<%= encodeURIComponent(currentPath) %>">Log in</a>
+        <a class="btn" href="/users/register?next=<%= encodeURIComponent(currentPath) %>">Sign up</a>
+      </div>
+    <% } else { %>
+      <form action="/forecasts" method="POST" class="panel form">
+        <h2>Make a forecast</h2>
+        <input type="hidden" name="eventSlug" value="<%= event.slug %>">
+        <input type="hidden" name="marketId" value="<%= market.id %>">
+        <%- include("partials/slider", { outcomes: market.outcomes, value: Math.min(99, Math.max(1, Math.round(market.prices[0] * 100))) }) %>
+        <div class="form-row">
+          <label for="reasoning">Why? (optional)</label>
+          <textarea id="reasoning" name="reasoning" rows="4" maxlength="500" placeholder="What do you know that the crowd might be missing?"></textarea>
+        </div>
+        <p class="muted small">The crowd's current price (<%= fmt.pct(market.prices[0]) %>) is saved with your forecast for scoring.</p>
+        <button type="submit" class="btn btn-primary btn-block">Save forecast</button>
+      </form>
+    <% } %>
+  </aside>
+</section>
+
+<%- include("partials/footer") %>

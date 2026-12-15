@@ -1,0 +1,43 @@
+<%- include("partials/header") %>
+
+<a href="/markets?category=<%= event.category %>" class="back-link">← <%= (categories.find((c) => c.slug === event.category) || {}).label || "Markets" %></a>
+
+<section class="event-header">
+  <% if (event.image) { %><img src="<%= event.image %>" alt="" class="event-image"><% } %>
+  <div>
+    <h1><%= event.title %></h1>
+    <p class="muted"><%= fmt.money(event.volume) %> traded · <%= fmt.money(event.volume24hr) %> in the last 24 hours · ends <%= fmt.date(event.endDate) %></p>
+  </div>
+</section>
+
+<% if (event.description) { %>
+  <details class="panel description">
+    <summary>Rules and details</summary>
+    <p><%= event.description %></p>
+  </details>
+<% } %>
+
+<h2>Open markets (<%= event.openMarkets.length %>)</h2>
+<% if (!event.openMarkets.length) { %>
+  <p class="notice">This event has no open markets right now.</p>
+<% } else { %>
+  <table class="table">
+    <thead>
+      <tr><th>Market</th><th>Crowd</th><th>Volume</th><th>Your forecast</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% event.openMarkets.slice(0, 40).forEach((m) => { const mine = myForecasts.get(m.id); %>
+        <tr>
+          <td><a href="/markets/event/<%= event.slug %>/<%= m.id %>"><%= m.label %></a></td>
+          <td><strong><%= fmt.pct(m.prices[0]) %></strong> <span class="muted small"><%= m.outcomes[0] %></span></td>
+          <td class="muted"><%= fmt.money(m.volume) %></td>
+          <td><%= mine ? fmt.pct(mine.probability) : "–" %></td>
+          <td><a class="btn btn-small" href="/markets/event/<%= event.slug %>/<%= m.id %>"><%= mine ? "View" : "Forecast" %></a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% if (event.openMarkets.length > 40) { %><p class="muted small">Showing the 40 busiest markets.</p><% } %>
+<% } %>
+
+<%- include("partials/footer") %>

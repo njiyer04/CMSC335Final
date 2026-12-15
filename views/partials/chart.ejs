@@ -1,0 +1,11 @@
+<% if (history && history.length > 1) { %>
+  <div class="chart-wrap">
+    <canvas class="price-chart"
+      data-label="<%= label %>"
+      data-points="<%= JSON.stringify(history.map((pt) => ({ x: pt.t.toISOString(), y: Math.round(pt.p * 1000) / 10 }))) %>"></canvas>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/js/chart.js"></script>
+<% } else { %>
+  <p class="muted">No price history is available for this period.</p>
+<% } %>

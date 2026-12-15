@@ -1,0 +1,58 @@
+<%- include("partials/header") %>
+
+<section class="hero">
+  <div>
+    <h1>Can you beat the crowd?</h1>
+    <p class="lead">Make probability forecasts on real Polymarket markets in sports, crypto, tech, science and pop culture. When a market resolves, your forecast is scored against what the market believed.</p>
+    <div class="hero-actions">
+      <a href="/markets" class="btn btn-primary">Browse markets</a>
+      <a href="/practice" class="btn">Try practice mode</a>
+    </div>
+    <form action="/markets" method="GET" class="search-form">
+      <label for="home-q" class="visually-hidden">Search markets</label>
+      <input type="text" id="home-q" name="q" placeholder="Search markets, e.g. Bitcoin, NBA, OpenAI" required maxlength="100">
+      <button type="submit" class="btn">Search</button>
+    </form>
+  </div>
+  <ol class="steps">
+    <li><strong>Pick a market.</strong> See live odds and price history from Polymarket.</li>
+    <li><strong>Make your forecast.</strong> Slide to the chance you think is right, and note why.</li>
+    <li><strong>Get scored.</strong> When it resolves, see whether you beat the crowd.</li>
+  </ol>
+</section>
+
+<% if (user && recent.length) { %>
+<section>
+  <h2>Your recent forecasts</h2>
+  <div class="recent-list">
+    <% recent.forEach((f) => { %>
+      <div class="recent-item">
+        <span class="badge badge-<%= f.status %>"><%= f.status %></span>
+        <span class="recent-q"><%= f.question %></span>
+        <span class="muted">You: <%= fmt.pct(f.probability) %> <%= f.outcomes[0] %> · Crowd: <%= fmt.pct(f.crowdProbability) %></span>
+      </div>
+    <% }) %>
+  </div>
+  <a href="/forecasts">See all your forecasts →</a>
+</section>
+<% } %>
+
+<% sections.forEach((section) => { %>
+  <section>
+    <div class="section-head">
+      <h2><%= section.category.label %></h2>
+      <a href="/markets?category=<%= section.category.slug %>">See all →</a>
+    </div>
+    <% if (section.failed) { %>
+      <p class="notice notice-error">Markets could not be loaded right now.</p>
+    <% } else if (!section.events.length) { %>
+      <p class="muted">No open markets right now.</p>
+    <% } else { %>
+      <div class="event-grid">
+        <% section.events.forEach((event) => { %><%- include("partials/eventCard", { event }) %><% }) %>
+      </div>
+    <% } %>
+  </section>
+<% }) %>
+
+<%- include("partials/footer") %>

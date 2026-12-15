@@ -1,0 +1,26 @@
+<%- include("partials/header") %>
+
+<article class="panel prose">
+  <h1>How Forecast Journal works</h1>
+
+  <h2>Markets and the "crowd"</h2>
+  <p>Polymarket is a prediction market. A market's price is the share of money betting on an outcome, so a price of 0.62 for "Yes" means the crowd thinks "Yes" has about a 62% chance. Forecast Journal reads these prices from the public Polymarket API. It never places bets.</p>
+
+  <h2>Making a forecast</h2>
+  <p>On any open market, choose the chance you think the first outcome has (1% to 99%) and, if you like, write down your reasoning. We save the market's price at that moment as the crowd's forecast. You can edit or withdraw your forecast until the market closes; editing updates the crowd price to the current one, so waiting for news does not give you an unfair edge.</p>
+
+  <h2>Scoring</h2>
+  <p>When the market resolves, both forecasts get a <strong>Brier score</strong>: the square of the gap between the forecast and what happened (1 if the first outcome happened, 0 if not). Lower is better: 0 is perfect and 0.25 is what always saying 50% earns.</p>
+  <p class="formula">Brier = (forecast − result)²</p>
+  <p>Your <strong>points</strong> are how much better you did than the crowd, times 100:</p>
+  <p class="formula">points = (crowd Brier − your Brier) × 100</p>
+  <p>Example: you said 80% Yes, the crowd said 60% Yes, and Yes happened. Your Brier is (0.8 − 1)² = 0.04 and the crowd's is (0.6 − 1)² = 0.16, so you earn (0.16 − 0.04) × 100 = <strong>+12 points</strong>. If No had happened, you would have lost 28 points.</p>
+
+  <h2>Practice mode</h2>
+  <p>Live markets can take weeks to resolve. Practice mode shows a market that has already resolved, along with its price history up to 24 hours before it closed. You forecast with only that information, and are scored immediately.</p>
+
+  <h2>Categories</h2>
+  <p>Only Sports, Crypto, Tech, Science and Pop Culture markets are shown.</p>
+</article>
+
+<%- include("partials/footer") %>

@@ -1,0 +1,20 @@
+{
+  "name": "forecast-journal",
+  "version": "1.0.0",
+  "description": "Forecast Journal: make probability forecasts on live Polymarket markets and get scored against the crowd.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "mongoose": "^9.13.5"
+  }
+}
